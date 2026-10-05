@@ -13,7 +13,7 @@ jfmt File.java AnotherFile.java
 The command rewrites the files in place. It also orders imports and removes unused imports.
 
 > [!TIP]
-> The examples use the installed `jfmt` command. When using the standalone JAR, replace `jfmt` with `java -jar com.netflix.tools.jfmt-VERSION.jar`.
+> The examples use the installed `jfmt` command. For the standalone JAR, use one of the [launch commands below](#standalone-jar), which include the required javac exports.
 
 ## Check formatting
 
@@ -59,3 +59,38 @@ jfmt --module-source-path src --module com.example.application,com.example.libra
 ```
 
 `--module-source-path` may be repeated and combined with explicit files or `--check`. A later `-m` or `--module` option replaces an earlier module selection.
+
+## Standalone JAR
+
+Download the JAR from [Maven Central](https://central.sonatype.com/artifact/com.netflix/com.netflix.tools.jfmt) and use a standard JDK 25 or later. Replace `VERSION` with the version you downloaded.
+
+The formatter uses javac's internal packages. When launching it directly, export those packages to `ALL-UNNAMED`:
+
+```sh
+java \
+    --add-exports jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED \
+    --add-exports jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED \
+    -jar com.netflix.tools.jfmt-VERSION.jar File.java
+```
+
+For a module-path launch, export them to the named module instead:
+
+```sh
+java \
+    --add-exports jdk.compiler/com.sun.tools.javac.api=com.netflix.tools.jfmt \
+    --add-exports jdk.compiler/com.sun.tools.javac.code=com.netflix.tools.jfmt \
+    --add-exports jdk.compiler/com.sun.tools.javac.file=com.netflix.tools.jfmt \
+    --add-exports jdk.compiler/com.sun.tools.javac.model=com.netflix.tools.jfmt \
+    --add-exports jdk.compiler/com.sun.tools.javac.parser=com.netflix.tools.jfmt \
+    --add-exports jdk.compiler/com.sun.tools.javac.tree=com.netflix.tools.jfmt \
+    --add-exports jdk.compiler/com.sun.tools.javac.util=com.netflix.tools.jfmt \
+    --module-path com.netflix.tools.jfmt-VERSION.jar \
+    --module com.netflix.tools.jfmt File.java
+```
+
+The installed `jfmt` launcher and `ja fmt` supply these exports automatically; they do not need extra flags.
