@@ -37,6 +37,8 @@ invoke(one, two, three, four, five, six,
         seven);
 ```
 
+List layout is based on normalized syntax, so adding spaces or line breaks does not change that calculation. Authored tables are an exception: two-column argument tables keep their rows and use the 8-space continuation indent. Array tables keep their rows unless the array needs one element per line. Calls to `format` and `printf` use the same argument rules as any other method.
+
 Longer or more structured lists may use one element per line:
 
 ```java
@@ -59,6 +61,15 @@ assertEquals(
         ArgumentFiles.parse(argumentFile));
 ```
 
+A broken chain keeps optional argument wrapping out of its calls. Factory calls and constructors follow the same rule:
+
+```java
+int result = new CommandRunner(ModuleLayer.boot(), tools, new ToolCatalog(List.of()), () -> null)
+        .run(commandLine, InputStream.nullInputStream(), new PrintStream(new ByteArrayOutputStream()), new PrintStream(new ByteArrayOutputStream()));
+```
+
+Stream, builder, and logging calls follow the same chain rules. Parentheses, casts, array accesses, and field accesses do not hide earlier calls, and constructors count as calls too. Short chains such as `all.get(0).devName()` can stay together when passed as an argument.
+
 Continuation lines in declarations align with the first parameter when that alignment remains practical:
 
 ```java
@@ -71,6 +82,19 @@ When the first parameter is too far to the right, continuation lines use the sta
 ```java
 static <A, B> G<A, B> extraordinarilyLongMethodName(F<A, B> first,
         H<A, I<B>> second) {}
+```
+
+## Annotation members
+
+Small annotation member lists stay on one line. When the list spans multiple lines, each named member gets its own line:
+
+```java
+@DataSourceDefinition(
+        name = "java:comp/MyDS",
+        className = "org.postgresql.ds.PGSimpleDataSource",
+        url = "jdbc:postgresql://localhost:5432/postgres",
+        user = "postgres",
+        password = "postgres")
 ```
 
 ## Control statement braces
